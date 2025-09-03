@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>108 Pradakshina Counter</title>
+  <style>
+     .srkrec {
+      color: #800000; /* Dark Maroon */
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    footer {
+      margin-top: 30px;
+      padding: 15px;
+      background: linear-gradient(90deg, #8e44ad, #3498db);
+      color: white;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-top: 3px solid rgba(255,255,255,0.2);
+      box-shadow: 0 -2px 6px rgba(0,0,0,0.1);
+    }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #fdfbfb, #ebedee);
+      color: #2c3e50;
+      text-align: center;
+    }
+
+    header {
+      background: linear-gradient(90deg, #3498db, #8e44ad);
+      color: white;
+      padding: 15px;
+      font-size: 1.6rem;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    #timer {
+      font-size: 1.6rem;
+      margin: 15px 0;
+      font-weight: bold;
+      font-family: "Courier New", monospace;
+      color: #2c3e50;
+    }
+
+    /* Circular progress */
+    .progress-circle {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 20px auto;
+    }
+
+    .progress-circle svg {
+      transform: rotate(-90deg);
+      width: 160px;
+      height: 160px;
+    }
+
+    .progress-circle circle {
+      fill: none;
+      stroke-width: 12;
+      stroke-linecap: round;
+    }
+
+    .progress-bg {
+      stroke: #eee;
+    }
+
+    .progress-bar {
+      stroke: red;
+      stroke-dasharray: 339;
+      stroke-dashoffset: 339;
+      transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+    }
+
+    .progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    /* Grid layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
+      gap: 10px;
+      margin: 20px auto;
+      max-width: 700px;
+      padding: 0 10px;
+    }
+
+    .number {
+      padding: 12px;
+      background: #fff;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s, background 0.3s, box-shadow 0.3s;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    .number.disabled {
+      pointer-events: none;
+      background: #f1f1f1;
+      color: #aaa;
+      box-shadow: none;
+    }
+
+    .number:active {
+      transform: scale(0.92);
+    }
+
+    .number:hover:not(.disabled):not(.marked) {
+      background: #ecf0f1;
+    }
+
+    .number.marked {
+      background: #27ae60;
+      color: #fff;
+      text-decoration: line-through;
+      box-shadow: 0 3px 8px rgba(39,174,96,0.5);
+    }
+
+    /* Buttons */
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 22px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+
+    #startBtn {
+      background: #3498db;
+    }
+    #pauseBtn {
+      background: #f39c12;
+    }
+    #resetBtn {
+      background: #2ecc71;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    /* Summary */
+    #summary {
+      margin: 25px auto;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #2c3e50;
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 500px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    /* History */
+    #history {
+      margin: 25px auto;
+      max-width: 500px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    #history h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: #34495e;
+    }
+
+    #history ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    #history li {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        font-size: 1.3rem;
+      }
+      .number {
+        font-size: 0.9rem;
+        padding: 10px;
+      }
+      button {
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>108 Pradakshina Counter</header>
+  <div id="timer">Time: 00:00</div>
+
+  <!-- Circular progress -->
+  <div class="progress-circle">
+    <svg>
+      <circle class="progress-bg" cx="75" cy="75" r="54"></circle>
+      <circle class="progress-bar" cx="75" cy="75" r="54"></circle>
+    </svg>
+    <div class="progress-text" id="progress">0 / 108</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="buttons">
+    <button id="startBtn" onclick="startCounter()">▶ Start</button>
+    <button id="pauseBtn" onclick="pauseCounter()">⏸ Pause</button>
+    <button id="resetBtn" onclick="resetGrid()">🔄 Reset</button>
+  </div>
+  <div id="summary"></div>
+  <div id="history">
+    <h2>📜 Past Sessions</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const progressText = document.getElementById('progress');
+    const progressBar = document.querySelector('.progress-bar');
+    const timerDisplay = document.getElementById('timer');
+    const summary = document.getElementById('summary');
+    const historyList = document.getElementById('historyList');
+
+    let startTime, elapsedPaused = 0, timerInterval;
+    let completedCount = 0;
+    let started = false, paused = false;
+    const total = 108;
+    const circumference = 339;
+
+    function createGrid(disable = true) {
+      grid.innerHTML = '';
+      completedCount = 0;
+      updateProgress();
+      summary.style.display = 'none';
+
+      for (let i = 1; i <= total; i++) {
+        const div = document.createElement('div');
+        div.className = 'number';
+        if (disable) div.classList.add('disabled');
+        div.textContent = i;
+        div.addEventListener('click', () => {
+          if (!started || paused) return;
+          if (!div.classList.contains('marked')) {
+            div.classList.add('marked');
+            completedCount++;
+          } else {
+            div.classList.remove('marked');
+            completedCount--;
+          }
+          updateProgress();
+          if (completedCount === total) finishCounter();
+        });
+        grid.appendChild(div);
+      }
+    }
+
+    function startTimer() {
+      startTime = Date.now() - elapsedPaused;
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const seconds = String(elapsed % 60).padStart(2, '0');
+      timerDisplay.textContent = `Time: ${minutes}:${seconds}`;
+    }
+
+    function updateProgress() {
+      progressText.textContent = `${completedCount} / ${total}`;
+      const percent = completedCount / total;
+      progressBar.style.strokeDashoffset = circumference * (1 - percent);
+
+      if (percent < 0.35) progressBar.style.stroke = "red";
+      else if (percent < 0.7) progressBar.style.stroke = "orange";
+      else progressBar.style.stroke = "green";
+    }
+
+    function startCounter() {
+      if (started && !paused) return;
+      if (!started) {
+        started = true;
+        document.querySelectorAll('.number').forEach(num => {
+          num.classList.remove('disabled');
+        });
+      }
+      paused = false;
+      startTimer();
+    }
+
+    function pauseCounter() {
+      if (!started || paused) return;
+      paused = true;
+      clearInterval(timerInterval);
+      elapsedPaused = Date.now() - startTime;
+    }
+
+    function finishCounter() {
+      clearInterval(timerInterval);
+      const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const avg = (totalSeconds / total).toFixed(2);
+
+      summary.innerHTML = `
+        🎉 <span style="color:green;">All 108 Pradakshinas Completed!</span><br><br>
+        ⏱️ <b>Total Time:</b> ${minutes} min ${seconds} sec<br>
+        📊 <b>Average per Pradakshina:</b> ${avg} sec
+      `;
+      summary.style.display = 'block';
+
+      saveHistory(totalSeconds, avg);
+    }
+
+    function resetGrid() {
+      clearInterval(timerInterval);
+      timerDisplay.textContent = "Time: 00:00";
+      started = false;
+      paused = false;
+      elapsedPaused = 0;
+      createGrid(true);
+    }
+
+    function saveHistory(totalSeconds, avg) {
+      const date = new Date().toLocaleString();
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const record = {
+        date,
+        time: `${minutes}m ${seconds}s`,
+        avg: `${avg}s`
+      };
+      let history = JSON.parse(localStorage.getItem("pradakshinaHistory")) || [];
+      history.unshift(record);
+      if (history.length > 5) history.pop(); // keep last 5
+      localStorage.setItem("pradakshinaHistory", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = "";
+      let history = JSON.parse(localStorage.getItem("pradakshinaHistory")) || [];
+      history.forEach(h => {
+        const li = document.createElement("li");
+        li.textContent = `${h.date} → Time: ${h.time}, Avg: ${h.avg}`;
+        historyList.appendChild(li);
+      });
+    }
+
+    createGrid(true);
+    renderHistory();
+  </script>
+      <footer>
+    Developed by <b>Dr. K. D. V. Pavan Kumar Varma</b>,  
+    Assistant Professor, <span class="srkrec">SRKREC</span>
+  </footer>
+</body>
+</html>
+
+</body>
+</html>
